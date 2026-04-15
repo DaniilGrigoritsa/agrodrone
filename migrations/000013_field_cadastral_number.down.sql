@@ -1,0 +1,2 @@
+ALTER TABLE fields
+ALTER COLUMN cadastral_number TYPE VARCHAR(12);

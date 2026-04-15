@@ -1,0 +1,2 @@
+ALTER TABLE fields
+DROP COLUMN IF EXISTS user_id;

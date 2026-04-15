@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analytics Viewer</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 16px; color: #222; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    .row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+    .col { flex: 1 1 380px; min-width: 320px; }
+    textarea { width: 100%; height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; padding: 8px; }
+    input[type="text"] { width: 100%; padding: 8px; font-size: 12px; }
+    button { padding: 8px 12px; border: 1px solid #888; border-radius: 6px; background: #fff; cursor: pointer; }
+    button:hover { background: #f6f6f6; }
+    .card { border: 1px solid #e5e5e5; border-radius: 8px; padding: 12px; background: #fff; }
+    .images { display: flex; gap: 16px; flex-wrap: wrap; }
+    .imgcard { border: 1px solid #e5e5e5; border-radius: 8px; padding: 8px; background: #fff; }
+    .imgcard h3 { font-size: 14px; margin: 0 0 6px; }
+    img { max-width: 480px; height: auto; display: block; }
+    pre { background: #fafafa; border: 1px solid #eee; padding: 8px; overflow: auto; max-height: 420px; }
+    .muted { color: #666; font-size: 12px; }
+  </style>
+  <script>
+    const samplePayload = {
+      bands: {
+        RED: [[0.2, 0.3], [0.25, 0.28]],
+        NIR: [[0.4, 0.5], [0.47, 0.52]],
+        BLUE: [[0.1, 0.15], [0.12, 0.18]]
+      },
+      indices: ["NDVI", "EVI"],
+      cluster_params: { segments: 10, method: "agglomerative", n_clusters: 3 },
+      render: { images: true, demo_overview: true }
+    };
+
+    // Exact JSON text prefill for the Payload (textarea), formatted as requested
+    const payloadTextRaw = `{
+  "bands": {
+    "RED": [
+      [
+        0.2,
+        0.3
+      ],
+      [
+        0.25,
+        0.28
+      ]
+    ],
+    "NIR": [
+      [
+        0.4,
+        0.5
+      ],
+      [
+        0.47,
+        0.52
+      ]
+    ],
+    "BLUE": [
+      [
+        0.1,
+        0.15
+      ],
+      [
+        0.12,
+        0.18
+      ]
+    ]
+  },
+  "indices": [
+    "NDVI",
+    "EVI"
+  ],
+  "cluster_params": {
+    "segments": 10,
+    "method": "agglomerative",
+    "n_clusters": 3
+  },
+  "render": {
+    "images": true,
+    "demo_overview": true
+  }
+}`;
+
+    async function analyze() {
+      const token = document.getElementById('token').value.trim();
+      const payloadText = document.getElementById('payload').value;
+      const outEl = document.getElementById('output');
+      const ndviImg = document.getElementById('ndvi');
+      const clustersImg = document.getElementById('clusters');
+      const compositeImg = document.getElementById('composite');
+      const demoImg = document.getElementById('demo_overview');
+      outEl.textContent = 'Loading...';
+      ndviImg.removeAttribute('src');
+      clustersImg.removeAttribute('src');
+      compositeImg.removeAttribute('src');
+      demoImg.removeAttribute('src');
+
+      let payload;
+      try {
+        payload = JSON.parse(payloadText);
+      } catch (e) {
+        outEl.textContent = 'Invalid JSON in payload: ' + e.message;
+        return;
+      }
+      if (!payload.render) payload.render = { images: true };
+      if (!payload.render.images) payload.render.images = true;
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (token) headers['Authorization'] = 'Bearer ' + token;
+
+      try {
+        const res = await fetch('/api/fields/analyze', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ payload })
+        });
+        const data = await res.json();
+        console.log('Response data:', data);
+        outEl.textContent = JSON.stringify(data, null, 2);
+
+        // Попробуем два варианта: data напрямую или data.output
+        const actualOutput = data.output ? data.output : data;
+        const images = actualOutput.images || {};
+        if (images.ndvi) ndviImg.src = 'data:image/png;base64,' + images.ndvi;
+        if (images.clusters) clustersImg.src = 'data:image/png;base64,' + images.clusters;
+        if (images.composite) compositeImg.src = 'data:image/png;base64,' + images.composite;
+        if (images.demo_overview) demoImg.src = 'data:image/png;base64,' + images.demo_overview;
+      } catch (e) {
+        outEl.textContent = 'Request failed: ' + e.message;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('payload').value = payloadTextRaw;
+      document.getElementById('analyzeBtn').addEventListener('click', analyze);
+    });
+  </script>
+  </head>
+<body>
+  <h1>Analytics Viewer</h1>
+  <div class="row">
+    <div class="col card">
+      <div class="muted">Optional JWT (если требуется доступ к другим методам)</div>
+      <input id="token" type="text" placeholder="Bearer token (optional)">
+      <div style="height:8px"></div>
+      <div class="muted">Payload (JSON)</div>
+      <textarea id="payload"></textarea>
+      <div style="height:8px"></div>
+      <button id="analyzeBtn">Analyze</button>
+    </div>
+    <div class="col card">
+      <div class="muted">Response</div>
+      <pre id="output"></pre>
+    </div>
+  </div>
+  <div style="height:16px"></div>
+  <div class="card">
+    <div class="images">
+      <div class="imgcard">
+        <h3>NDVI</h3>
+        <img id="ndvi" alt="ndvi">
+      </div>
+      <div class="imgcard">
+        <h3>Clusters</h3>
+        <img id="clusters" alt="clusters">
+      </div>
+      <div class="imgcard">
+        <h3>Composite</h3>
+        <img id="composite" alt="composite">
+      </div>
+      <div class="imgcard">
+        <h3>Demo overview</h3>
+        <img id="demo_overview" alt="demo_overview">
+      </div>
+    </div>
+  </div>
+  <div style="height:8px"></div>
+  <div class="muted">Open this page at /docs/analytics.html</div>
+</body>
+</html>
+
+

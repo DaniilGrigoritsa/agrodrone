@@ -1,0 +1,267 @@
+syntax = "proto3";
+
+package users;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "api/gen/users;users";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    security_definitions: {
+        security: {
+            key: "BearerAuth"
+            value: {
+                type: TYPE_API_KEY
+                in: IN_HEADER
+                name: "authorization"
+                description: "JWT access token. Example: 'Bearer {token}'"
+            }
+        }
+    }
+};
+
+enum UserRole {
+    CONTRACTOR = 0;
+    MANAGER = 1;
+    OPERATOR = 2;
+    DRONE_SUPPLIER = 3;
+    MATERIAL_SUPPLIER = 4;
+    NOT_AUTHORIZED = 5;
+}
+
+enum OrganizationKind {
+    COMPANY = 0;
+    INDIVIDUAL = 1;
+}
+
+enum OrganizationType {
+    LEGAL_ENTITY = 0;
+    INDIVIDUAL_ENTITY = 1;
+}
+
+service UsersService {
+    rpc Me(google.protobuf.Empty) returns (User) {
+        option (google.api.http) = {
+            get: "/api/me"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc GetUser(GetUserRequest) returns (User) {
+        option (google.api.http) = {
+            get: "/api/users/{id}"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc GetUserByPhoneNumber(GetUserByPhoneRequest) returns (User) {
+        option (google.api.http) = {
+            get: "/api/users/phone/{phone}"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc GetUserByEmail(GetUserByEmailRequest) returns (User) {
+        option (google.api.http) = {
+            get: "/api/users/email/{email}"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc UpdateUser(UpdateUserRequest) returns (User) {
+        option (google.api.http) = {
+            put: "/api/users/{id}"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc DeleteUser(DeleteUserRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/users/{id}"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc ListUsers(ListUsersRequest) returns (ListUsersResponse) {
+        option (google.api.http) = {
+            get: "/api/users"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc ListOperators(ListOperatorsRequest) returns (ListOperatorsResponse) {
+        option (google.api.http) = {
+            get: "/api/users/operators"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc SendEmailVerificationCode(SendEmailVerificationCodeRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/email-verification"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc VerifyEmail(VerifyEmailRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            get: "/api/verification"
+        };
+    }
+}
+
+message User {
+    int64 id = 1;
+    string email = 2;
+    string phone = 3;
+    UserRole user_role = 4;
+    string first_name = 5;
+    string last_name = 6;
+    string surname = 7;
+    string created_at = 8;
+
+    oneof profile {
+        ContractorProfile contractor_profile = 9;
+        // Possible to add new profile types later
+    }
+}
+
+message ContractorProfile {
+    OrganizationKind organization = 1;
+    string organization_name = 2;
+    OrganizationType organization_type = 3;
+    string inn = 4;
+    string kpp = 5;
+    string okpo_code = 6;
+    string address_ur = 7;
+    string address_fact = 8;
+}
+
+message GetUserRequest {
+    int64 id = 1;
+}
+
+message GetUserByPhoneRequest {
+    string phone = 1;
+}
+
+message GetUserByEmailRequest {
+    string email = 1;
+}
+
+message ListUsersRequest {
+    int64 page = 1;
+    int64 limit = 2;
+}
+
+message ListUsersResponse {
+    repeated User users = 1;
+}
+
+message ListOperatorsRequest {}
+
+message ListOperatorsResponse {
+    repeated User users = 1;
+}
+
+message UpdateUserRequest {
+    int64 id = 1;
+    string email = 2;
+    string phone = 3;
+    string first_name = 4;
+    string last_name = 5;
+    string surname = 6;
+
+    oneof profile_update {
+      UpdateContractorProfile contractor_profile = 7;
+    }
+}
+
+message UpdateContractorProfile {
+    OrganizationKind organization = 1;
+    string organization_name = 2;
+    OrganizationType organization_type = 3;
+    string inn = 4;
+    string kpp = 5;
+    string okpo_code = 6;
+    string address_ur = 7;
+    string address_fact = 8;
+}
+
+message DeleteUserRequest {
+    int64 id = 1;
+}
+
+message SendEmailVerificationCodeRequest {
+    string email = 1;
+}
+
+message VerifyEmailRequest {
+    string code = 1;
+}

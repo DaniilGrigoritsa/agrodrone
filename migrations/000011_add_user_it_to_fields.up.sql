@@ -1,0 +1,2 @@
+ALTER TABLE fields
+ADD COLUMN user_id INTEGER REFERENCES users(id);

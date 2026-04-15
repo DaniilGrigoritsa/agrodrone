@@ -1,0 +1,5 @@
+ALTER TABLE drones
+DROP COLUMN IF EXISTS user_id;
+
+ALTER TABLE materials
+DROP COLUMN IF EXISTS user_id;

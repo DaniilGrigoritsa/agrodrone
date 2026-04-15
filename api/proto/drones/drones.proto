@@ -1,0 +1,297 @@
+syntax = "proto3";
+
+package drones;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "api/gen/drones;drones";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    security_definitions: {
+        security: {
+            key: "BearerAuth"
+            value: {
+                type: TYPE_API_KEY
+                in: IN_HEADER
+                name: "authorization"
+                description: "JWT access token. Example: 'Bearer {token}'"
+            }
+        }
+    }
+};
+
+service DronesService {
+    rpc CreateDrone(CreateDroneRequest) returns (Drone) {
+        option (google.api.http) = {
+            post: "/api/drones"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc GetDrone(GetDroneRequest) returns (Drone) {
+        option (google.api.http) = {
+            get: "/api/drones/{drone_id}"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc UpdateDroneQuantity(UpdateDroneQuantityRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            put: "/api/drones/{drone_id}/quantity"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc UpdateDrone(UpdateDroneRequest) returns (Drone) {
+        option (google.api.http) = {
+            put: "/api/drones/{drone_id}"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc DeleteDrone(DeleteDroneRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/drones/{drone_id}"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc ListDrones(ListDronesRequest) returns (ListDronesResponse) {
+        option (google.api.http) = {
+            get: "/api/drones"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc GetDronesByUserId(GetDronesByUserIdRequest) returns (ListDronesResponse) {
+        option (google.api.http) = {
+            get: "/api/drones-by-user"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc GenerateUploadURL(GenerateUrlRequest) returns (GenerateUrlResponse) {
+        option (google.api.http) = {
+            get: "/api/drones-upload"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc GenerateDownloadURL(GenerateUrlRequest) returns (GenerateUrlResponse) {
+        option (google.api.http) = {
+            get: "/api/drones-download"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc ConfirmUpload(ConfirmUploadRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/drones-confirm-upload"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+}
+
+message Drone {
+    int32 drone_id = 1;
+    string drone_name = 2;
+    double battery_charge_time = 3;
+    double flight_time = 4;
+    double max_wind_speed = 5;
+    double max_flight_speed = 6;
+    double max_working_speed = 7;
+
+    DronesSprayingParams spraying = 8;
+    DronesSpreadingParams spreading = 9;
+
+    double weight = 10;
+    double lift_capacity = 11;
+    double width = 12;
+    double height = 13;
+    double operating_temperature = 14;
+    double max_flight_height = 15;
+    double rotation_speed = 16;
+    string image_key = 17;
+    int32 quantity = 18;
+}
+
+message DronesSprayingParams {
+    int32 id = 1;
+    double flow_rate = 2;
+    double capacity = 3;
+    double width = 4;
+}
+
+message DronesSpreadingParams {
+    int32 id = 1;
+    double flow_rate = 2;
+    double capacity = 3;
+    double width = 4;
+}
+
+message DronesSprayingParamsRequest {
+    double flow_rate = 1;
+    double capacity = 2;
+    double width = 3;
+}
+
+message DronesSpreadingParamsRequest {
+    double flow_rate = 1;
+    double capacity = 2;
+    double width = 3;
+}
+
+message CreateDroneRequest {
+    string drone_name = 1;
+    double battery_charge_time = 2;
+    double flight_time = 3;
+    double max_wind_speed = 4;
+    double max_flight_speed = 5;
+    double max_working_speed = 6;
+
+    DronesSprayingParamsRequest spraying = 7;
+    DronesSpreadingParamsRequest spreading = 8;
+
+    double weight = 9;
+    double lift_capacity = 10;
+    double width = 11;
+    double height = 12;
+    double operating_temperature = 13;
+    double max_flight_height = 14;
+    double rotation_speed = 15;
+    int32 quantity = 16;
+}
+
+message UpdateDroneRequest {
+    int32 drone_id = 1;
+    string drone_name = 2;
+    double battery_charge_time = 3;
+    double flight_time = 4;
+    double max_wind_speed = 5;
+    double max_flight_speed = 6;
+    double max_working_speed = 7;
+
+    DronesSprayingParamsRequest spraying = 8;
+    DronesSpreadingParamsRequest spreading = 9;
+
+    double weight = 10;
+    double lift_capacity = 11;
+    double width = 12;
+    double height = 13;
+    double operating_temperature = 14;
+    double max_flight_height = 15;
+    double rotation_speed = 16;
+}
+
+message UpdateDroneQuantityRequest {
+    int32 drone_id = 1;
+    int32 quantity = 2;
+}
+
+message GetDroneRequest {
+    int32 drone_id = 1;
+}
+
+message DeleteDroneRequest {
+    int32 drone_id = 1;
+}
+
+message ListDronesRequest {
+    int64 page = 1;
+    int64 limit = 2;
+}
+
+message ListDronesResponse {
+    repeated Drone drones = 1;
+}
+
+message GenerateUrlRequest {
+    int32 drone_id = 1;
+}
+
+message GenerateUrlResponse {
+    string url = 1;
+}
+
+message ConfirmUploadRequest {
+    int32 drone_id = 1;
+}
+
+message GetDronesByUserIdRequest {
+    int32 user_id = 1;
+}

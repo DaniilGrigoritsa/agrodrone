@@ -1,0 +1,8 @@
+BEGIN;
+
+ALTER TABLE orders
+DROP COLUMN IF EXISTS order_type;
+
+DROP TYPE IF EXISTS order_type;
+
+COMMIT;

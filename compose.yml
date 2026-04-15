@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    container_name: agrodrone-app
+    env_file:
+      - .env
+    volumes:
+      - ./.env:/root/.env
+    ports:
+      - "${HTTP_PORT}:${HTTP_PORT}"
+      - "${GRPC_PORT}:${GRPC_PORT}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - agrodrone-net
+
+  db:
+    image: postgres:15
+    container_name: agrodrone-db
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:${DB_PORT}"
+    networks:
+      - agrodrone-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres_data:
+
+networks:
+  agrodrone-net:
+    external: true

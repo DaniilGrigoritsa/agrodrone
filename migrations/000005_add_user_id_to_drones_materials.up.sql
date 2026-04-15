@@ -1,0 +1,5 @@
+ALTER TABLE drones
+ADD COLUMN user_id INTEGER REFERENCES users(id);
+
+ALTER TABLE materials
+ADD COLUMN user_id INTEGER REFERENCES users(id);

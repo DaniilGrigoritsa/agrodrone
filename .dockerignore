@@ -1,0 +1,9 @@
+.env
+.git
+.gitignore
+.dockerignore
+Dockerfile
+compose.yml
+Makefile
+.gitlab-ci.yml
+*.log

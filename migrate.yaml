@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: agrodrone-release-migrate
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: migrate
+        image: migrate/migrate:v4.18.2
+        args:
+          - -path=/migrations/
+          - -database=postgres://$(DB_USER):$(DB_PASSWORD)@db-service:5432/$(DB_NAME)?sslmode=disable
+          - up
+        envFrom:
+        - secretRef:
+            name: project-backend-secrets
+        volumeMounts:
+        - name: migration-files
+          mountPath: /migrations
+      volumes:
+      - name: migration-files
+        configMap:
+          name: migrate-files-cm

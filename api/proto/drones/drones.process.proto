@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package drones;
+
+import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
+import "protoc-gen-openapiv2/options/annotations.proto";
+
+option go_package = "api/gen/drones;drones";
+
+option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_swagger) = {
+    security_definitions: {
+        security: {
+            key: "BearerAuth"
+            value: {
+                type: TYPE_API_KEY
+                in: IN_HEADER
+                name: "authorization"
+                description: "JWT access token. Example: 'Bearer {token}'"
+            }
+        }
+    }
+};
+
+service RecommendedService {
+    rpc AddRecommendedDrone(AddRecommendedDroneRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            post: "/api/recommended-drones"
+            body: "*"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc RemoveRecommendedDrone(RemoveRecommendedDroneRequest) returns (google.protobuf.Empty) {
+        option (google.api.http) = {
+            delete: "/api/recommended-drones/{type_id}/{drone_id}"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+
+    rpc ListRecommendedDrones(ListRecommendedDronesRequest) returns (ListRecommendedDronesResponse) {
+        option (google.api.http) = {
+            get: "/api/recommended-drones/{type_id}"
+        };
+        option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_operation) = {
+            security: {
+                security_requirement: {
+                    key: "BearerAuth"
+                    value: {}
+                }
+            }
+        };
+    }
+}
+
+message AddRecommendedDroneRequest {
+    int32 type_id = 1;
+    int32 drone_id = 2;
+}
+
+message RemoveRecommendedDroneRequest {
+    int32 type_id = 1;
+    int32 drone_id = 2;
+}
+
+message ListRecommendedDronesRequest {
+    int32 type_id = 1;
+}
+
+message RecommendedDrone {
+    int32 type_id = 1;
+    int32 drone_id = 2;
+}
+
+message ListRecommendedDronesResponse {
+    repeated RecommendedDrone recommended_drones = 1;
+}

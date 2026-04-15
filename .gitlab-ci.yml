@@ -1,0 +1,51 @@
+stages:
+  - build
+  - migrate
+  - deploy
+
+variables:
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+  RELEASE_NAME: agrodrone-release
+
+build:
+  stage: build
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - docker buildx create --use
+    - docker buildx build --platform linux/amd64 -t $IMAGE_TAG --push .
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+migrate:
+  stage: migrate
+  image:
+    name: bitnami/kubectl:latest
+    entrypoint: [""]
+  script:
+    - echo "$KUBE_CONFIG_DATA" | base64 -d > kubeconfig
+    - export KUBECONFIG=kubeconfig
+    - kubectl config set-cluster default --server=https://$DEPLOY_SERVER:6443
+    - kubectl create configmap migrate-files-cm --from-file=./migrations/ --dry-run=client -o yaml | kubectl apply -f -
+    - kubectl delete job $RELEASE_NAME-migrate --ignore-not-found
+    - kubectl apply -f migrate.yaml
+    - kubectl wait --for=condition=complete job/$RELEASE_NAME-migrate --timeout=300s
+    - kubectl delete configmap migrate-files-cm
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy:
+  stage: deploy
+  image:
+    name: alpine/kubectl:latest
+    entrypoint: [""]
+  script:
+    - echo "$KUBE_CONFIG_DATA" | base64 -d > kubeconfig
+    - export KUBECONFIG=kubeconfig
+    - kubectl config set-cluster default --server=https://$DEPLOY_SERVER:6443
+    - kubectl set image deployment/$RELEASE_NAME-app app=registry.gitlab.com/project2129/platform-backend:$CI_COMMIT_SHORT_SHA
+    - kubectl rollout status deployment/$RELEASE_NAME-app
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

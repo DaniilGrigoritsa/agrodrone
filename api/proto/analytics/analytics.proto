@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package analytics;
+
+option go_package = "agrodrone/api/gen/analytics";
+
+import "google/protobuf/struct.proto";
+
+service AnalyticsService {
+    rpc AnalyzeField (AnalyzeFieldRequest) returns (AnalyzeFieldResponse) {}
+
+    rpc SplitFieldWithoutIndex(SplitFieldWithoutIndexRequest) returns (SplitFieldWithoutIndexResponse) {}
+
+    rpc MergePlots (MergePlotsRequest) returns (MergePlotsResponse) {}
+
+	rpc CalculateDronePaths (CalculateDronePathsRequest) returns (CalculateDronePathsResponse) {}
+}
+
+message AnalyzeFieldRequest {
+	string index_name = 1;
+  	google.protobuf.Struct payload = 2;
+}
+
+message AnalyzeFieldResponse {
+  	string result = 1;
+  	AnalyzeFieldOutput output = 2;
+  	string error_message = 3;
+}
+
+message AnalyzeFieldOutput {
+    string original_image = 1;
+    string index_image = 2;
+    string areas_with_full_ids_image = 3;
+    string index_with_bounds_image = 4;
+
+    string coordinates_array = 5;
+    string final_clusters = 6;
+    string field_mask = 7;
+    string canvas_bands = 8;
+    string canvas_index = 9;
+    string station_coords = 10;
+    string cluster_stats_df = 11;
+}
+
+message SplitFieldWithoutIndexRequest {
+    google.protobuf.Struct payload = 1;
+}
+
+message SplitFieldWithoutIndexResponse {
+    string result = 1;
+    SplitFieldWithoutIndexOutput output = 2;
+  	string error_message = 3;
+}
+
+message SplitFieldWithoutIndexOutput {
+    string areas_with_full_ids_image = 1;
+    string coordinates_array = 2;
+    string station_coords = 3;
+    string cluster_stats_df = 4;
+}
+
+message MergePlotsRequest {
+	string index_name = 1;
+	string coordinates_array = 2;
+	string final_clusters = 3;
+	string field_mask = 4;
+	string canvas_bands = 5;
+	string canvas_index = 6;
+	string plot_id1 = 7;
+	string plot_id2 = 8;
+}
+
+message MergePlotsResponse {
+	string result = 1;
+  	MergePlotsOutput output = 2;
+  	string error_message = 3;
+}
+
+message MergePlotsOutput {
+    string areas_with_full_ids_image = 1;
+    string index_with_bounds_image = 2;
+
+    string coordinates_array = 3;
+}
+
+message CalculateDronePathsRequest {
+	string processing_mode = 1;
+	string coordinates_array = 2;
+	repeated DroneParams drones = 3;
+	map<int32, int32> drone_tasks = 4;
+	map<int32, int32> num_type = 5;
+	string station_coords = 6;
+}
+
+message CalculateDronePathsResponse {
+	string result = 1;
+  	CalculateDronePathsOutput output = 2;
+  	string error_message = 3;
+}
+
+message CalculateDronePathsOutput {
+    string areas_with_segments_and_full_ids = 1;
+
+    string drones_df = 2;
+    string segments_df = 3;
+    string segment_summary_df = 4;
+}
+
+message DroneParams {
+	double max_flight_speed = 1;
+    double battery_charge_time = 2;
+    double flight_time = 3;
+    double turnaround_time = 4;
+    double max_working_speed = 5;
+
+	DronesSprayingParams spraying = 6;
+    DronesSpreadingParams spreading = 7;
+}
+
+message DronesSprayingParams {
+    double flow_rate = 1;
+    double capacity = 2;
+    double width = 3;
+}
+
+message DronesSpreadingParams {
+    double flow_rate = 1;
+    double capacity = 2;
+    double width = 3;
+}
